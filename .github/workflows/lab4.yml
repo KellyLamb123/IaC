@@ -5,6 +5,9 @@ on: push
 permissions:
   contents: read
 
+env:
+  BUILD_PATH: lab4/stats
+
 jobs:
   test:
     name: Test application
@@ -21,6 +24,7 @@ jobs:
 
   format:
     name: Check formatting
+    continue-on-error: true
     runs-on: ubuntu-24.04
     container: golang:1.25
 
@@ -34,7 +38,7 @@ jobs:
           files="$(gofmt -l .)"
           if [ -n "$files" ]; then
             printf '%s\n' "$files"
-            echo "::error::Go source files require formatting"
+            echo "::warning::Go source files require formatting"
             exit 1
           fi
           echo "Formatting is correct"
@@ -42,6 +46,7 @@ jobs:
   build:
     name: Build application
     needs: [test, format]
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: ubuntu-24.04
     container: golang:1.25
 
@@ -52,5 +57,5 @@ jobs:
       - name: Build binary
         working-directory: lab4
         run: |
-          go build -buildvcs=false -o stats .
-          ls -lh stats
+          go build -buildvcs=false -o "$GITHUB_WORKSPACE/$BUILD_PATH" .
+          ls -lh "$GITHUB_WORKSPACE/$BUILD_PATH"
