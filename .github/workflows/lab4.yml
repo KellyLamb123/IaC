@@ -19,9 +19,29 @@ jobs:
         working-directory: lab4
         run: go test -v ./...
 
+  format:
+    name: Check formatting
+    runs-on: ubuntu-24.04
+    container: golang:1.25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check Go formatting
+        working-directory: lab4
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+            echo "::error::Go source files require formatting"
+            exit 1
+          fi
+          echo "Formatting is correct"
+
   build:
     name: Build application
-    needs: test
+    needs: [test, format]
     runs-on: ubuntu-24.04
     container: golang:1.25
 
