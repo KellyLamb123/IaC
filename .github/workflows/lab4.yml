@@ -32,5 +32,5 @@ jobs:
       - name: Build binary
         working-directory: lab4
         run: |
-          go build -o stats .
+          go build -buildvcs=false -o stats .
           ls -lh stats
