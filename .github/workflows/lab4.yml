@@ -1,0 +1,93 @@
+name: Lab 4 CI/CD
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUILD_PATH: lab4/stats
+
+jobs:
+  test:
+    name: Test application
+    runs-on: ubuntu-24.04
+    container: golang:1.25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run tests
+        working-directory: lab4
+        run: go test -v ./...
+
+  format:
+    name: Check formatting
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    container: golang:1.25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check Go formatting
+        working-directory: lab4
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+            echo "::warning::Go source files require formatting"
+            exit 1
+          fi
+          echo "Formatting is correct"
+
+  build:
+    name: Build application
+    needs: [test, format]
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
+    runs-on: ubuntu-24.04
+    container: golang:1.25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build binary
+        working-directory: lab4
+        run: |
+          go build -buildvcs=false -o "$GITHUB_WORKSPACE/$BUILD_PATH" .
+          ls -lh "$GITHUB_WORKSPACE/$BUILD_PATH"
+
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: stats-binary
+          path: ${{ env.BUILD_PATH }}
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Run application
+    needs: build
+    if: >-
+      ${{
+        github.ref_name != github.event.repository.default_branch ||
+        github.event_name == 'workflow_dispatch'
+      }}
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download binary artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: stats-binary
+          path: lab4
+
+      - name: Run downloaded binary
+        run: |
+          chmod +x "$BUILD_PATH"
+          "./$BUILD_PATH" 10 20 30 40
