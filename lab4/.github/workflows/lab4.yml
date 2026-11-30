@@ -1,0 +1,27 @@
+name: Lab 4 CI/CD
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  runner-check:
+    name: Check runner
+    runs-on: ubuntu-24.04
+    container: golang:1.25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check environment and source files
+        run: |
+          echo "Runner is working"
+          go version
+          uname -m
+          test -f lab4/go.mod
+          test -f lab4/main.go
+          test -f lab4/stats.go
+          test -f lab4/stats_test.go
+          ls -l lab4
