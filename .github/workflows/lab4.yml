@@ -6,8 +6,8 @@ permissions:
   contents: read
 
 jobs:
-  runner-check:
-    name: Check runner
+  test:
+    name: Test application
     runs-on: ubuntu-24.04
     container: golang:1.25
 
@@ -15,13 +15,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Check environment and source files
+      - name: Run tests
+        working-directory: lab4
+        run: go test -v ./...
+
+  build:
+    name: Build application
+    needs: test
+    runs-on: ubuntu-24.04
+    container: golang:1.25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build binary
+        working-directory: lab4
         run: |
-          echo "Runner is working"
-          go version
-          uname -m
-          test -f lab4/go.mod
-          test -f lab4/main.go
-          test -f lab4/stats.go
-          test -f lab4/stats_test.go
-          ls -l lab4
+          go build -o stats .
+          ls -lh stats
