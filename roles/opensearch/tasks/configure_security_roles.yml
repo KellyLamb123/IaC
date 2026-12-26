@@ -1,36 +1,7 @@
 ---
-- name: Define lab Security roles
-  ansible.builtin.set_fact:
-    lab_security_roles:
-      logs_writer:
-        description: "Write documents only to logs data stream"
-        cluster_permissions:
-          - "indices:data/write/bulk*"
-        index_permissions:
-          - index_patterns:
-              - "logs"
-            allowed_actions:
-              - "indices:data/write/index"
-              - "indices:data/write/bulk*"
-        tenant_permissions: []
-
-      logs_reader:
-        description: "Read only indexes matching logs*"
-        cluster_permissions: []
-        index_permissions:
-          - index_patterns:
-              - "logs*"
-            allowed_actions:
-              - "read"
-        tenant_permissions: []
-
-      cluster_admin:
-        description: "Manage cluster settings without index data access"
-        cluster_permissions:
-          - "cluster_monitor"
-          - "cluster:admin/settings/update"
-        index_permissions: []
-        tenant_permissions: []
+- name: Load lab Security roles
+  ansible.builtin.include_vars:
+    file: "{{ role_path }}/vars/security_roles.yml"
 
 - name: Get existing OpenSearch Security roles
   ansible.builtin.uri:

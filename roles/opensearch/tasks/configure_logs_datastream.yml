@@ -1,21 +1,6 @@
-- name: Define logs data stream template
-  ansible.builtin.set_fact:
-    lab_logs_template:
-      index_patterns:
-        - "logs"
-      priority: 200
-      data_stream: {}
-      template:
-        settings:
-          index:
-            number_of_shards: "1"
-            number_of_replicas: "0"
-        mappings:
-          properties:
-            "@timestamp":
-              type: date
-            message:
-              type: text
+- name: Load logs data stream template
+  ansible.builtin.include_vars:
+    file: "{{ role_path }}/vars/logs_template.yml"
 
 - name: Check existing logs index template
   ansible.builtin.uri:
